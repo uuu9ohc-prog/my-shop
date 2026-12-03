@@ -1,10 +1,8 @@
-import { useId } from 'react'
 import { getColor } from '../data/options.js'
 
 /*
   뜨개 인형 SVG 일러스트 (4단계 에셋, 2026-11-16 답변: 코드로 그린 SVG)
   - 부위별 색: colors = { 0: 색상 id, 1: ..., } (design.parts 순서)
-  - 털실 질감: yarnId 가 있으면 fluffy / velvet / chunky 무늬를 덮음 (P3 미리보기는 질감 없음)
 */
 
 const FALLBACK = ['#efe4d6', '#4a4542', '#e6cfc0', '#e6cfc0'] // 아직 고르지 않은 부위
@@ -143,59 +141,15 @@ function Face({ id, eyes }) {
   )
 }
 
-// 털실 질감 무늬
-function YarnPattern({ id, yarnId }) {
-  if (yarnId === 'fluffy') {
-    return (
-      <pattern id={id} width="10" height="10" patternUnits="userSpaceOnUse">
-        <path d="M1 2 l3 -1 M6 5 l1 3 M2 8 l3 1 M8 1 l1 2" stroke="rgba(255,255,255,.55)" strokeWidth="1.1" strokeLinecap="round" />
-        <path d="M4 4 l2 1 M8 8 l1 -2" stroke="rgba(0,0,0,.10)" strokeWidth="1" strokeLinecap="round" />
-      </pattern>
-    )
-  }
-  const big = yarnId === 'chunky'
-  const w = big ? 16 : 8
-  const h = big ? 14 : 8
-  const sw = big ? 2.4 : 1.2
-  return (
-    <pattern id={id} width={w} height={h} patternUnits="userSpaceOnUse">
-      <path d={`M0 1 L${w / 2} ${h - 1} L${w} 1`} stroke="rgba(0,0,0,.13)" strokeWidth={sw} fill="none" />
-      <path d={`M0 ${1 + sw} L${w / 2} ${h - 1 + sw} L${w} ${1 + sw}`} stroke="rgba(255,255,255,.28)" strokeWidth={sw * 0.7} fill="none" />
-    </pattern>
-  )
-}
-
-export default function DollArt({ design, colors, yarnId, className = '' }) {
-  const uid = useId().replace(/:/g, '')
+export default function DollArt({ design, colors, className = '' }) {
   const fill = design.parts.map((_, i) => {
     const colorId = colors ? colors[i] : design.sample?.[i]
     return getColor(colorId)?.hex ?? FALLBACK[i]
   })
-  const white = fill.map(() => '#fff')
-  const textured = Boolean(yarnId)
 
   return (
     <svg className={`doll-art ${className}`} viewBox="0 0 240 280" aria-hidden="true">
-      {textured && (
-        <defs>
-          <YarnPattern id={`pat-${uid}`} yarnId={yarnId} />
-          <mask id={`mask-${uid}`}>
-            <KnitShapes id={design.id} c={white} />
-          </mask>
-          {yarnId === 'fluffy' && (
-            <filter id={`fuzz-${uid}`} x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" />
-              <feDisplacementMap in="SourceGraphic" scale="4" />
-            </filter>
-          )}
-        </defs>
-      )}
-      <g filter={yarnId === 'fluffy' ? `url(#fuzz-${uid})` : undefined}>
-        <KnitShapes id={design.id} c={fill} />
-      </g>
-      {textured && (
-        <rect width="240" height="280" fill={`url(#pat-${uid})`} mask={`url(#mask-${uid})`} />
-      )}
+      <KnitShapes id={design.id} c={fill} />
       <Face id={design.id} eyes={fill[1]} />
     </svg>
   )

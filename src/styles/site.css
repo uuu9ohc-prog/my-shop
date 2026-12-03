@@ -1329,14 +1329,10 @@ svg {
 }
 
 .complete-message__image {
+  /* P5 최종 이미지(.result__image)와 같은 크기 (2026-12-03) */
   width: 100%;
-  max-width: 480px;
-  aspect-ratio: 4 / 3;
+  max-width: 380px;
   margin-top: var(--space-5);
-  border-radius: var(--radius-lg);
-  /* 아주 옅은 파스텔 살구 → 분홍 (2026-11-17 답변) */
-  background: linear-gradient(180deg, #fdf3ec 0%, #fbeaea 100%);
-  overflow: hidden;
 }
 
 /* S7-2 바구니 장면 — 바구니 안쪽·털실 / 인형 / 바구니 앞면을 겹침 */

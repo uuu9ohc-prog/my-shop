@@ -3,17 +3,17 @@ import PhotoDoll, { PHOTO_DOLLS } from './PhotoDoll.jsx'
 import { getColor } from '../data/options.js'
 
 // 인형 이미지 — 디자인별 파스텔 바탕 위에 SVG 인형.
-// yarnId 를 주면 털실 질감까지 반영 (P5·P6·OV-01 최종 이미지)
+// 털실 질감 효과는 넣지 않음 — 모든 화면이 P3에서 고른 색 그대로의 이미지 (2026-12-03)
 // showParts: 부위별 고른 색 목록을 함께 보여 줌 (P3 미리보기)
 // photo: 사진 인형이 있는 디자인이면 일러스트 대신 사진에서 색만 바꿔 보여 줌 (P3 S3-2)
 // photoReveal: 사진 인형이 위에서부터 픽셀 칸으로 나타남 (P5 최종 이미지)
-export default function DollPreview({ design, colors, yarnId, label, showParts = false, photo = false, photoReveal = false, className = '' }) {
+export default function DollPreview({ design, colors, label, showParts = false, photo = false, photoReveal = false, className = '' }) {
   return (
     <figure className={`doll doll--${design.tone} ${className}`} role="img" aria-label={label}>
       {photo && PHOTO_DOLLS[design.id] ? (
-        <PhotoDoll design={design} colors={colors} yarnId={yarnId} reveal={photoReveal} />
+        <PhotoDoll design={design} colors={colors} reveal={photoReveal} />
       ) : (
-        <DollArt design={design} colors={colors} yarnId={yarnId} />
+        <DollArt design={design} colors={colors} />
       )}
       {showParts && (
         <ul className="doll__parts" aria-hidden="true">

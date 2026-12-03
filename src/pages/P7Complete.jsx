@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import BasketScene from '../components/BasketScene.jsx'
+import DollPreview from '../components/DollPreview.jsx'
 import { getSize, getYarn } from '../data/options.js'
 import { getSummary, useOrder } from '../state/OrderContext.jsx'
 
@@ -39,12 +39,14 @@ export default function P7Complete() {
       <section className="page-title complete-message">
         <h1>주문이 완료되었습니다.</h1>
         <p>소중한 인형 친구는 손뜬 스튜디오가 한 땀 한 땀 만들고 있어요 ♬</p>
-        {/* 털실이 쌓인 바구니에 고른 인형이 함께 있는 이미지 (2026-11-17 답변) */}
+        {/* P5에서 만든 최종 이미지를 그대로 보여 줌 — 바구니·털실 장면은 뺌 (2026-12-03 답변) */}
         <div className="complete-message__image">
-          <BasketScene
+          <DollPreview
             design={summary.design}
             colors={order.colors}
-            label={`털실이 쌓인 바구니 안의 ${summary.design.name} 인형`}
+            label={`최종 완성 이미지 (${summary.design.name}, 고른 색 그대로)`}
+            className="doll--large"
+            photo
           />
         </div>
       </section>

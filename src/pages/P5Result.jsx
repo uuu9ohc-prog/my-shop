@@ -4,7 +4,6 @@ import DollPreview from '../components/DollPreview.jsx'
 import SummaryList from '../components/SummaryList.jsx'
 import ShareLayer from '../components/ShareLayer.jsx'
 import { ArrowRight } from '../components/Icons.jsx'
-import { getYarn } from '../data/options.js'
 import { getSummary, useOrder } from '../state/OrderContext.jsx'
 import { buildShareUrl } from '../state/share.js'
 
@@ -14,7 +13,7 @@ export default function P5Result() {
   const summary = getSummary(order)
   const [shareOpen, setShareOpen] = useState(false)
   const closeShare = useCallback(() => setShareOpen(false), [])
-  const imageLabel = `최종 완성 이미지 (고른 색 + ${getYarn(order.yarnId)?.name} 질감)`
+  const imageLabel = `최종 완성 이미지 (${summary.design.name}, 고른 색 그대로)`
 
   return (
     <main className="container page">
@@ -24,7 +23,6 @@ export default function P5Result() {
         <DollPreview
           design={summary.design}
           colors={order.colors}
-          yarnId={order.yarnId}
           label={imageLabel}
           className="doll--large"
           photo
@@ -62,7 +60,7 @@ export default function P5Result() {
           fileName={`손뜬-${summary.design.name}.png`}
           shareUrl={buildShareUrl(order)}
         >
-          <DollPreview design={summary.design} colors={order.colors} yarnId={order.yarnId} label={imageLabel} photo />
+          <DollPreview design={summary.design} colors={order.colors} label={imageLabel} photo />
         </ShareLayer>
       )}
     </main>
