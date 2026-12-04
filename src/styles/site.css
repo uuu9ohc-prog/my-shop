@@ -41,11 +41,38 @@ ol {
 button {
   font: inherit;
   color: inherit;
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 a {
   color: inherit;
+}
+
+/* ---------- 마우스 커서 (2026-12-04) ----------
+   기본은 뜨개바늘(바늘 끝이 클릭 지점), 누를 수 있는 곳은 실타래(실 끝이 클릭 지점).
+   글자 입력칸은 원래 커서(I자) 그대로, 캐러셀 끌기는 손 모양 그대로 */
+html {
+  cursor: url('../images/cursor-needle.svg') 1 1, auto;
+}
+
+a[href],
+label[for],
+select,
+summary,
+[role='button'],
+input[type='checkbox'],
+input[type='radio'] {
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='button'], [type='submit']),
+textarea,
+[contenteditable='true'] {
+  cursor: text;
+}
+
+button:disabled {
+  cursor: url('../images/cursor-needle.svg') 1 1, default;
 }
 
 :focus-visible {
@@ -405,7 +432,7 @@ svg {
 .icon-btn:disabled {
   border-color: var(--control-off);
   color: var(--control-off);
-  cursor: default;
+  cursor: url('../images/cursor-needle.svg') 1 1, default;
 }
 
 .arrows {
@@ -1083,7 +1110,7 @@ svg {
   font-size: 26px;
   line-height: 1;
   color: var(--ink);
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 .photo-viewer__close:focus-visible {
@@ -1436,7 +1463,7 @@ svg {
   background: rgba(255, 255, 255, 0.9);
   color: var(--ink);
   box-shadow: 0 4px 14px rgba(46, 42, 38, 0.18);
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
   transform: translateY(-50%);
   transition: transform 0.2s ease, background 0.2s ease;
 }
@@ -1803,7 +1830,7 @@ svg {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-muted);
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 .step-progress__step:hover {

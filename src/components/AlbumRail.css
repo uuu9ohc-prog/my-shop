@@ -92,7 +92,7 @@
 
 /* onSelect가 있으면 가운데 카드는 누를 수 있다는 표시 */
 .album-rail.has-select .album-rail__card[aria-hidden='false'] {
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 /* ---------- 레코드판 (슬리브 안에 들어 있다가 재생하면 오른쪽 위로 반쯤 나옴) ---------- */
@@ -255,7 +255,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--text-muted);
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
   transition: color 150ms ease;
 }
 
@@ -284,7 +284,7 @@
 
 .album-rail__arrow:disabled {
   opacity: 0.35;
-  cursor: default;
+  cursor: url('../images/cursor-needle.svg') 1 1, default;
 }
 
 .album-rail__arrow:focus-visible,
@@ -336,7 +336,7 @@
   border-radius: 50%;
   background: transparent;
   color: #fff;
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 .album-rail__play-face {

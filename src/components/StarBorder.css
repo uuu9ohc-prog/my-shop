@@ -40,7 +40,7 @@
 
 button.star-border,
 a.star-border {
-  cursor: pointer;
+  cursor: url('../images/cursor-yarn.svg') 2 2, pointer;
 }
 
 .star-border:focus-visible {
