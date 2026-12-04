@@ -5,6 +5,9 @@ import Footer from '../components/Footer.jsx'
 import { ArrowLeft, ArrowRight } from '../components/Icons.jsx'
 import StarBorder from '../components/StarBorder.jsx'
 import heroPhoto from '../images/hero-direction-animal.jpg'
+import heroPhoto2 from '../images/hero-doll-2.jpg'
+import heroPhoto3 from '../images/hero-doll-3.jpg'
+import heroPhoto4 from '../images/hero-doll-4.jpg'
 import scenePicnic from '../images/scene-picnic.webp'
 import sceneWindow from '../images/scene-window.jpg'
 import sceneBed from '../images/scene-bed.jpg'
@@ -18,6 +21,15 @@ import { useOrder } from '../state/OrderContext.jsx'
 const HERO_START = 400 // 첫 문단 시작(ms)
 const HERO_FADE = 700 // 한 문단이 나타나는 시간(ms)
 
+// S1-1 대표 이미지 — 같은 인형, 다른 색. 2~4번은 원본(assets/images/direction_animal.1-2·1-3·1-4)에서
+// 인형이 1번과 같은 자리·크기에 오도록 키우고 옮겨 저장한 것 (1-2·1-4: 1.335배)
+const HERO_PHOTOS = [
+  { name: '하늘색 강아지와 연보라 오리', src: heroPhoto },
+  { name: '베이지 강아지와 노랑 오리', src: heroPhoto2 },
+  { name: '남색 강아지와 분홍 오리', src: heroPhoto3 },
+  { name: '초록 강아지와 주황 오리', src: heroPhoto4 },
+]
+
 // S1-4 사용 예시 장면 — photo 가 있으면 사진, 없으면 자리 표시. 사진이 생기면 photo 만 채우면 됨
 const SCENES = [
   { name: '잔디 위 소풍', photo: scenePicnic },
@@ -28,6 +40,7 @@ const SCENES = [
 
 export default function P1Home() {
   const [scene, setScene] = useState(0)
+  const [hero, setHero] = useState(0)
 
   // P7 '처음으로'(B7-1)로 들어오면 여기 도착한 뒤에 고른 값을 지움 (P7Complete.jsx 참고, 2026-11-26)
   // 지운 뒤 표시를 없애서 뒤로·앞으로 가기로 다시 들어와도 또 지우지 않게 함
@@ -130,13 +143,51 @@ export default function P1Home() {
               </span>
             </StarBorder>
           </div>
-          <Placeholder
-            label="파스텔 털실 뭉치와 뜨개바늘, 레이스 도일리 대표 이미지"
-            className="hero__image"
-          >
-            <img className="hero__photo" src={heroPhoto} alt="" />
+          {/* 같은 강아지·오리 인형을 다른 색으로 — 사진마다 인형 위치·크기를 맞춰 둬서 넘겨도 인형은 제자리, 색만 바뀜 (2026-12-04) */}
+          <div className="placeholder hero__image">
+            {HERO_PHOTOS.map((p, i) => (
+              <img
+                key={p.name}
+                className={`hero__photo${i === hero ? ' is-active' : ''}`}
+                src={p.src}
+                alt={i === hero ? `눈밭에 앉은 ${p.name} 인형` : ''}
+                aria-hidden={i === hero ? undefined : true}
+              />
+            ))}
             <PixelSnow className="hero__snow" variant="round" density={0.35} />
-          </Placeholder>
+            {/* 오른쪽 아래에 이전·다음 화살표를 모아 둠 */}
+            <div className="hero__arrows">
+              {/* 몇 장 중 몇 번째인지 점으로 표시 — 점을 눌러 바로 가기 */}
+              <div className="hero__dots">
+                {HERO_PHOTOS.map((p, i) => (
+                  <button
+                    key={p.name}
+                    type="button"
+                    className={`hero__dot${i === hero ? ' is-active' : ''}`}
+                    aria-label={`${i + 1}번째 색 보기: ${p.name}`}
+                    aria-current={i === hero ? 'true' : undefined}
+                    onClick={() => setHero(i)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="hero__arrow"
+                aria-label={`이전 색 보기: ${HERO_PHOTOS[(hero - 1 + HERO_PHOTOS.length) % HERO_PHOTOS.length].name}`}
+                onClick={() => setHero((i) => (i - 1 + HERO_PHOTOS.length) % HERO_PHOTOS.length)}
+              >
+                <ArrowLeft />
+              </button>
+              <button
+                type="button"
+                className="hero__arrow"
+                aria-label={`다음 색 보기: ${HERO_PHOTOS[(hero + 1) % HERO_PHOTOS.length].name}`}
+                onClick={() => setHero((i) => (i + 1) % HERO_PHOTOS.length)}
+              >
+                <ArrowRight />
+              </button>
+            </div>
+          </div>
         </section>
 
         {/* S1-4 인형 인테리어나 실 사용예 (3분할) */}

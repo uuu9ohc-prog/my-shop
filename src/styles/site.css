@@ -1224,7 +1224,98 @@ svg {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 0.6s ease;
+  opacity: 0;
+  transition:
+    transform 0.6s ease,
+    opacity 0.5s ease;
+}
+
+/* 지금 보이는 색 사진 — 겹쳐 둔 사진끼리 0.5초 동안 서로 스며들며 바뀜 (인형 자리는 그대로) */
+.hero__photo.is-active {
+  opacity: 1;
+}
+
+/* 이전·다음 화살표 — 사진 오른쪽 아래에 모아 둠 (2026-12-04) */
+.hero__arrows {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 화살표 왼쪽 점 — 지금 보이는 색은 길쭉한 빨간 점 */
+.hero__dots {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  margin-right: var(--space-2);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px rgba(46, 42, 38, 0.18);
+}
+
+/* 누르는 영역은 넉넉하게(24×44), 보이는 점은 8px */
+.hero__dot {
+  position: relative;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.hero__dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ink-faint);
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.hero__dot.is-active::before {
+  width: 20px;
+  background: var(--red-500);
+}
+
+.hero__dot:focus-visible {
+  outline-offset: -6px;
+}
+
+.hero__arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(46, 42, 38, 0.18);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.hero__arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hero__arrow:hover {
+  background: #fff;
+  transform: scale(1.06);
 }
 
 /* 마우스를 올리면 사진이 천천히 확대 (2026-11-17 답변) */
@@ -1233,7 +1324,9 @@ svg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__photo {
+  .hero__photo,
+  .hero__arrow,
+  .hero__dot::before {
     transition: none;
   }
 
