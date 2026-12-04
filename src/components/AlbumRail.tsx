@@ -65,6 +65,7 @@ const MAX_TILT = 12 // deg
 const TILT_FULL_VELOCITY = 1500 // px/s 에서 최대 기울기
 const MOMENTUM_TIME = 0.25 // s — 놓을 때 속도로 이동 거리 예측
 const RUBBER_BAND = 0.3
+const MAX_RELEASE_VELOCITY = 4 // 칸/s — 놓을 때 스프링이 목표를 지나쳐 옆 카드까지 튀지 않게
 const MOBILE_QUERY = '(max-width: 640px)'
 const MOBILE_FACTOR = 0.7
 const SNAP_SPRING = { type: 'spring', stiffness: 260, damping: 30 } as const
@@ -473,7 +474,13 @@ export default function AlbumRail({
     settle(target)
   }
 
-  const step = (dir: number) => goTo(targetRef.current + dir)
+  // 한 번에 한 칸: 앞 이동(실타래 넣는 0.32초 대기 포함)이 아직 끝나지 않았으면 새 입력은 무시.
+  // 예전에는 목표에 계속 더해서, 반응이 늦어 한 번 더 누르거나 더블클릭하면 2칸씩 넘어갔음
+  const step = (dir: number) => {
+    const shown = Math.round(position.get())
+    if (targetRef.current !== shown) return
+    goTo(shown + dir)
+  }
   const stepRef = useRef(step)
   stepRef.current = step
   const maxIndexRef = useRef(maxIndex)
@@ -546,7 +553,12 @@ export default function AlbumRail({
       if (playingRef.current) setPlay(false)
       clearPeek()
     }
-    position.set(rubberBand(d.startPos - (e.clientX - d.startX) / pxPerItem, maxIndex))
+    // 한 번 끌 때 한 칸만: 시작 카드 ±1 밖으로는 고무줄처럼 버팀
+    const from = Math.round(d.startPos)
+    const lo = Math.max(0, from - 1)
+    const hi = Math.min(maxIndex, from + 1)
+    const raw = d.startPos - (e.clientX - d.startX) / pxPerItem
+    position.set(lo + rubberBand(raw - lo, hi - lo))
     d.samples.push({ t: e.timeStamp, x: e.clientX })
     if (d.samples.length > 20) d.samples.shift()
     if (!reduced) {
@@ -578,7 +590,10 @@ export default function AlbumRail({
     setDragging(false)
     const vIdx = reduced ? 0 : -velocityOf(d.samples, e.timeStamp) / pxPerItem
     const projected = position.get() + vIdx * MOMENTUM_TIME
-    settle(clamp(Math.round(projected), 0, maxIndex), vIdx)
+    // 세게 밀어도 시작 카드에서 한 칸까지만 (관성으로 여러 칸 넘어가던 문제)
+    const from = Math.round(d.startPos)
+    const target = clamp(Math.round(projected), Math.max(0, from - 1), Math.min(maxIndex, from + 1))
+    settle(target, clamp(vIdx, -MAX_RELEASE_VELOCITY, MAX_RELEASE_VELOCITY))
   }
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -694,7 +709,7 @@ export default function AlbumRail({
           className="album-rail__arrow"
           aria-label="이전 앨범"
           disabled={active === 0}
-          onClick={() => step(-1)}
+          onClick={(e) => e.detail <= 1 && step(-1)}
         >
           <ChevronLeft />
         </button>
@@ -720,7 +735,7 @@ export default function AlbumRail({
           className="album-rail__arrow"
           aria-label="다음 앨범"
           disabled={active === maxIndex}
-          onClick={() => step(1)}
+          onClick={(e) => e.detail <= 1 && step(1)}
         >
           <ChevronRight />
         </button>
